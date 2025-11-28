@@ -7,7 +7,7 @@ class Halaman1 extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Halaman 1 (Home)'),
+        title: const Text('Homepage (Home)'),
         backgroundColor: const Color.fromARGB(255, 255, 200, 100),
       ),
       body: Container(
@@ -17,7 +17,7 @@ class Halaman1 extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             const Text(
-              'Selamat Datang di Halaman 1!',
+              'Selamat Datang di Homepage!',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 24,
@@ -38,7 +38,7 @@ class Halaman1 extends StatelessWidget {
 
             // BUTTON 1
             SizedBox(
-              width: 200,
+              width: 300,
               child: ElevatedButton(
                 onPressed: () => Navigator.pushNamed(context, '/halaman2'),
                 style: ElevatedButton.styleFrom(
@@ -46,7 +46,7 @@ class Halaman1 extends StatelessWidget {
                   foregroundColor: const Color.fromARGB(255, 0, 0, 0),
                   padding: const EdgeInsets.symmetric(vertical: 15),
                 ),
-                child: const Text('Pergi ke Halaman 2'),
+                child: const Text('Pergi ke Halaman 1 Increment'),
               ),
             ),
 
@@ -54,7 +54,7 @@ class Halaman1 extends StatelessWidget {
 
             // BUTTON 2
             SizedBox(
-              width: 200,
+              width: 300,
               child: ElevatedButton(
                 onPressed: () => Navigator.pushNamed(context, '/halaman3'),
                 style: ElevatedButton.styleFrom(
@@ -62,7 +62,23 @@ class Halaman1 extends StatelessWidget {
                   foregroundColor: Colors.black,
                   padding: const EdgeInsets.symmetric(vertical: 15),
                 ),
-                child: const Text('Pergi ke Halaman 3'),
+                child: const Text('Pergi ke Halaman 2 Decrement'),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // BUTTON 3
+            SizedBox(
+              width: 300,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pushNamed(context, '/halaman4'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color.fromARGB(255, 192, 255, 125),
+                  foregroundColor: Colors.black,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                ),
+                child: const Text('Pergi ke Halaman 3 Multiplication'),
               ),
             ),
           ],

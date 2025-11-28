@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-// 1. Import pustaka math untuk generator angka acak
-import 'dart:math'; 
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_web_app/bloc/bloc_increment.dart';
+import 'package:flutter_web_app/event/event_increment.dart';
+import 'package:flutter_web_app/state/state_increment.dart';
 
 class Halaman2 extends StatefulWidget {
   const Halaman2({super.key});
@@ -10,99 +12,87 @@ class Halaman2 extends StatefulWidget {
 }
 
 class _Halaman2State extends State<Halaman2> {
-  int _counter = 0;
-  
-  // Variabel untuk menyimpan warna latar belakang saat ini (dimulai dari putih)
-  Color _backgroundColor = Colors.white;
-  
-  // Objek Random untuk menghasilkan angka acak
-  final Random _random = Random();
+  // 1. Buat controller untuk TextField
+  final TextEditingController _inputController = TextEditingController();
 
-  // 2. Metode untuk menghasilkan warna acak
-  void _generateRandomColor() {
-    setState(() {
-      // Color.fromARGB(alpha, red, green, blue)
-      // nextInt(256) menghasilkan angka acak dari 0 hingga 255
-      _backgroundColor = Color.fromARGB(
-        255, // Alpha (Opacity), 255 = fully opaque
-        _random.nextInt(256), // Red value
-        _random.nextInt(256), // Green value
-        _random.nextInt(256), // Blue value
-      );
-    });
-  }
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-      _generateRandomColor(); // Panggil fungsi generate warna acak
-    });
-  }
-  
-  void _decrementCounter() {
-    setState(() {
-      if (_counter > 0) {
-        _counter--;
-        _generateRandomColor(); // Panggil fungsi generate warna acak
-      }
-    });
+  @override
+  void dispose() {
+    _inputController.dispose(); // Bersihkan memori saat halaman ditutup
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: const Text('Halaman 2 (Warna Acak)'),
-      ),
-      
-      // Gunakan AnimatedContainer untuk transisi warna yang halus
-      body: AnimatedContainer(
-        duration: const Duration(milliseconds: 500), 
-        color: _backgroundColor, // Gunakan variabel state warna acak di sini
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              // Sesuaikan style teks agar tetap terbaca di berbagai warna latar belakang
-              Text(
-                'Anda menekan tombol sebanyak:',
-                style: TextStyle(
-                  color: _backgroundColor.computeLuminance() > 0.5 ? Colors.black87 : Colors.white70,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold
-                ), 
-              ),
-              Text(
-                '$_counter',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: _backgroundColor.computeLuminance() > 0.5 ? Colors.black : Colors.white,
-                  fontWeight: FontWeight.bold
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      
-      floatingActionButton: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: <Widget>[
-          FloatingActionButton(
-            onPressed: _decrementCounter,
-            tooltip: 'Decrement',
-            heroTag: 'decrementButton',
-            child: const Icon(Icons.remove),
-          ),
-          const SizedBox(width: 10),
-          FloatingActionButton(
-            onPressed: _incrementCounter,
-            tooltip: 'Increment',
-            heroTag: 'incrementButton',
-            child: const Icon(Icons.add),
-          ),
-        ],
-      ),
+    return BlocBuilder<Bloc_increment, State_increment>(
+      builder: (context, state) {
+        // Kita pass _inputController ke fungsi _halaman2
+        int currentNumber = 0;
+        
+        if (state is State_increment_update){
+          currentNumber = state.number;
+        }
+        
+        return _halaman2(context, currentNumber, _inputController);
+      },
     );
   }
+}
+
+// Tambahkan parameter controller di sini
+Widget _halaman2(BuildContext context, int number, TextEditingController controller){
+  return Scaffold(
+    backgroundColor: const Color.fromARGB(255, 255, 232, 208),
+    appBar: AppBar(
+      backgroundColor: const Color.fromARGB(255, 255, 181, 107),
+      title: Text("Halaman 1 - Bloc Increment Input"),
+    ),
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20.0), // Beri jarak biar rapi
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              number.toString(),
+              style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+            ),
+            
+            SizedBox(height: 20),
+            
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                ElevatedButton(
+                  onPressed: (){
+                    // 4. Ambil text, ubah jadi int, lalu kirim ke event
+                    int nilai = int.tryParse(controller.text) ?? 0;
+                    context.read<Bloc_increment>().add(Event_increment_tambahNumber(nilai));
+                  }, 
+                  child: Text("Tambah"),
+                ),
+              ],
+            ),
+
+            SizedBox(height: 20),
+          
+            // Bungkus TextField dengan SizedBox agar lebarnya tetap (misal 300)
+            SizedBox(
+              width: 300, 
+              child: TextField(
+                controller: controller,
+                textAlign: TextAlign.center, // Biar teks input ada di tengah
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: "Masukkan Angka (misal: 5)",
+                  hintText: "2",
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
